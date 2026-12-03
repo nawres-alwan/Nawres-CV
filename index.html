@@ -309,6 +309,90 @@
     .highlights li strong { color: var(--ink); display: block; font-weight: 600; }
     .footer-row { display: flex; justify-content: space-between; gap: 20px; }
 
+    /* ---------- Page navigator (side table of contents) ---------- */
+    :root { --mast-h: 62px; --toc-w: 200px; }
+    section[id], .pub-group[id] { scroll-margin-top: calc(var(--mast-h) + 64px); }
+    .toc {
+      position: sticky;
+      top: var(--mast-h);
+      z-index: 90;
+      background: color-mix(in srgb, var(--bg) 94%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--rule);
+    }
+    .toc-title { display: none; }
+    .toc-progress { display: none; }
+    .toc-list { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 9px 20px; }
+    .toc-list::-webkit-scrollbar { display: none; }
+    .toc-sub { display: none; }
+    .toc a {
+      display: block;
+      white-space: nowrap;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      padding: 6px 10px;
+      border: 1px solid transparent;
+      border-radius: 2px;
+      transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+    .toc a:hover { color: var(--accent); border-color: var(--rule); }
+    .toc a.is-active { color: var(--accent); border-color: var(--accent); background: var(--bg-2); }
+
+    @media (min-width: 1180px) {
+      main, footer { padding-left: var(--toc-w); }
+      .toc {
+        position: fixed;
+        top: calc(var(--mast-h) + 40px);
+        left: max(20px, calc((100vw - var(--max) - var(--toc-w)) / 2 + 8px));
+        width: calc(var(--toc-w) - 28px);
+        max-height: calc(100vh - var(--mast-h) - 80px);
+        overflow-y: auto;
+        background: none;
+        backdrop-filter: none;
+        border-bottom: 0;
+        scrollbar-width: thin;
+      }
+      .toc-title {
+        display: block;
+        font-size: 11px;
+        font-variant: small-caps;
+        letter-spacing: 0.12em;
+        color: var(--accent);
+        font-weight: 500;
+        padding-bottom: 10px;
+        margin-bottom: 8px;
+        border-bottom: 1px solid var(--rule);
+      }
+      .toc-progress { display: block; height: 2px; background: var(--rule-soft); margin-bottom: 12px; }
+      .toc-progress span { display: block; height: 100%; width: 0; background: var(--accent); transition: width 0.15s linear; }
+      .toc-list { display: block; padding: 0; overflow: visible; border-left: 1px solid var(--rule); }
+      .toc-list > li { position: relative; }
+      .toc a {
+        white-space: normal;
+        font-family: var(--serif-body);
+        font-size: 14.5px;
+        letter-spacing: 0;
+        text-transform: none;
+        line-height: 1.3;
+        color: var(--ink-3);
+        padding: 7px 0 7px 14px;
+        margin-left: -1px;
+        border: 0;
+        border-left: 2px solid transparent;
+        border-radius: 0;
+        background: none;
+      }
+      .toc a:hover { color: var(--ink); border-left-color: var(--rule); background: none; }
+      .toc a.is-active { color: var(--accent); font-weight: 600; border-left-color: var(--accent); background: none; }
+      .toc-sub { display: block; max-height: 0; overflow: hidden; transition: max-height 0.35s ease; }
+      .toc li.is-open > .toc-sub { max-height: 400px; }
+      .toc-sub a { font-size: 13px; padding: 4px 0 4px 26px; }
+      .toc-sub a.is-active { font-weight: 600; }
+    }
+
     @media (max-width: 940px) {
       .hero-grid { grid-template-columns: 1fr; gap: 48px; }
       .hero-aside { border-left: 0; border-top: 1px solid var(--rule); padding-left: 0; padding-top: 30px; }
@@ -339,7 +423,8 @@
         --sage: #000;
       }
       body { background: #fff !important; color: #000 !important; font-size: 10.5pt; line-height: 1.38; }
-      body::before, .theme-toggle, .print-button, .primary-nav a { display: none !important; }
+      body::before, .theme-toggle, .print-button, .primary-nav a, .toc { display: none !important; }
+      main, footer { padding-left: 0 !important; }
       .masthead { position: static; background: #fff; border-bottom: 2px solid #000; }
       .masthead-row { padding: 8px 0; }
       .hero { padding: 20px 0; }
@@ -384,8 +469,30 @@
     </div>
   </header>
 
+  <nav class="toc" id="toc" aria-label="Page contents">
+    <span class="toc-title">On this page</span>
+    <div class="toc-progress" aria-hidden="true"><span id="toc-progress-bar"></span></div>
+    <ul class="toc-list">
+      <li><a href="#profile">Profile</a></li>
+      <li><a href="#education">Education &amp; Experience</a></li>
+      <li><a href="#ip">Intellectual Property</a></li>
+      <li><a href="#research">Research &amp; Skills</a></li>
+      <li><a href="#publications">Publications</a>
+        <ul class="toc-sub">
+          <li><a href="#pub-selected">Selected</a></li>
+          <li><a href="#pub-quantum">Quantum Computing &amp; QIR</a></li>
+          <li><a href="#pub-chaos">Cryptography &amp; Chaos</a></li>
+          <li><a href="#pub-graph">Spectral Graph Theory</a></li>
+          <li><a href="#pub-accepted">Accepted (In Press)</a></li>
+          <li><a href="#pub-review">Under Review</a></li>
+        </ul>
+      </li>
+      <li><a href="#conferences">Conferences &amp; Memberships</a></li>
+    </ul>
+  </nav>
+
   <main>
-    <section class="hero">
+    <section class="hero" id="profile">
       <div class="wrap">
         <div class="hero-grid">
           <div class="hero-main">
@@ -702,7 +809,7 @@
         <p class="section-intro">Five selected publications are listed first; the full record follows, grouped by research theme. A paper accepted for publication (in press) and manuscripts under review are listed separately from published peer-reviewed work and are not counted among the 15 published papers. Author names appear as recorded; where an author list is not shown, it is pending verification against the publisher record.</p>
       </div>
 
-      <div class="pub-group selected-group">
+      <div id="pub-selected" class="pub-group selected-group">
         <h3 class="pub-group-title">Selected Publications</h3>
         <div class="library-list">
           <article class="selected-item"><div class="lib-num">S1</div><div><h4 class="lib-title"><a href="https://doi.org/10.1038/s41598-025-24168-4" target="_blank" rel="noopener noreferrer">Multilayered Quantum Computing and Simulation System for Enhanced Image Representation of HSI Based Fourier Transform and Adjacency Matrix</a></h4><p class="lib-desc">Adjacency-aware quantum image representation for hyperspectral images, combining Fourier information with an adjacency matrix.</p><div class="lib-meta"><span>Scientific Reports, 2025</span></div></div></article>
@@ -713,7 +820,7 @@
         </div>
       </div>
 
-      <div class="pub-group">
+      <div id="pub-quantum" class="pub-group">
         <h3 class="pub-group-title">Published: Quantum Computing and Quantum Image Representation</h3>
         <div class="library-list">
           <article class="library-item"><div class="lib-num">01</div><div><h4 class="lib-title">Multilayered Quantum Computing and Simulation System for Enhanced Image Representation of HSI Based Fourier Transform and Adjacency Matrix</h4><p class="lib-desc"><strong class="me">N. A. Alwan</strong>, S. J. Obaiys, N. M. G. Al-Saidi, N. F. Mohd Noor, and Y. Karaca.</p><div class="lib-meta"><span class="kind">Journal article</span><span class="dot">&middot;</span><span>Scientific Reports</span><span class="dot">&middot;</span><span>2025</span><span class="dot">&middot;</span><a class="doi-link" href="https://doi.org/10.1038/s41598-025-24168-4" target="_blank" rel="noopener noreferrer">DOI: 10.1038/s41598-025-24168-4</a><span class="status">Published</span></div></div></article>
@@ -723,7 +830,7 @@
         </div>
       </div>
 
-      <div class="pub-group">
+      <div id="pub-chaos" class="pub-group">
         <h3 class="pub-group-title">Published: Cryptography and Chaotic Systems</h3>
         <div class="library-list">
           <article class="library-item"><div class="lib-num">05</div><div><h4 class="lib-title">Color Image Encryption Through Multi-S-box Generated by Hyperchaotic System and Mixture of Pixel Bits</h4><p class="lib-desc"><strong class="me">N. A. Alwan</strong>, S. J. Obaiys, N. F. Mohd Noor, N. M. G. Al-Saidi, and Y. Karaca.</p><div class="lib-meta"><span class="kind">Journal article</span><span class="dot">&middot;</span><span>Fractals</span><span class="dot">&middot;</span><span>2024</span><span class="dot">&middot;</span><a class="doi-link" href="https://doi.org/10.1142/s0218348x24400395" target="_blank" rel="noopener noreferrer">DOI: 10.1142/s0218348x24400395</a><span class="status">Published</span></div></div></article>
@@ -735,7 +842,7 @@
         </div>
       </div>
 
-      <div class="pub-group">
+      <div id="pub-graph" class="pub-group">
         <h3 class="pub-group-title">Published: Spectral Graph Theory and Discrete Mathematics</h3>
         <div class="library-list">
           <article class="library-item"><div class="lib-num">11</div><div><h4 class="lib-title">Tripartite Graphs with Energy Aggregation</h4><p class="lib-desc"><strong class="me">N. A. Alwan</strong>, N. M. G. Al-Saidi, and R. T. Rasheed.</p><div class="lib-meta"><span class="kind">Journal article</span><span class="dot">&middot;</span><span>Boletim da Sociedade Paranaense de Matematica</span><span class="dot">&middot;</span><span>Vol. 38, No. 7, pp. 149-167</span><span class="dot">&middot;</span><span>2019</span><span class="dot">&middot;</span><a class="doi-link" href="https://doi.org/10.5269/bspm.v38i7.44463" target="_blank" rel="noopener noreferrer">DOI: 10.5269/bspm.v38i7.44463</a><span class="status">Published</span></div></div></article>
@@ -746,14 +853,14 @@
         </div>
       </div>
 
-      <div class="pub-group">
+      <div id="pub-accepted" class="pub-group">
         <h3 class="pub-group-title">Accepted for Publication (In Press)</h3>
         <div class="library-list">
           <article class="library-item"><div class="lib-num">A1</div><div><h4 class="lib-title">Quantum Encryption Framework via Hyperchaotic Systems and Geometric Phase Randomness for Secure Quantum Images</h4><p class="lib-desc"><strong class="me">N. A. Alwan</strong>, S. J. Obaiys, N. M. G. Al-Saidi, and M. Ahmad.</p><div class="lib-meta"><span class="kind">Journal article</span><span class="dot">&middot;</span><span>Quantum Information Processing</span><span class="dot">&middot;</span><span>Accepted November 2026</span><span class="status">Accepted, in press</span></div></div></article>
         </div>
       </div>
 
-      <div class="pub-group">
+      <div id="pub-review" class="pub-group">
         <h3 class="pub-group-title">Manuscripts Under Review (Not Yet Published)</h3>
         <div class="library-list">
           <article class="library-item"><div class="lib-num">P1</div><div><h4 class="lib-title">Geometry-Driven Quantum Randomness: Phase-Sensitivity Amplification and Min-Entropy Certification under Hyperchaotic Control</h4><div class="lib-meta"><span>Scientific Reports</span><span class="dot">&middot;</span><span>2026</span><span class="status">Under Review</span></div></div></article>
@@ -819,6 +926,75 @@
       label.textContent = next === "dim" ? "Light" : "Dim";
       localStorage.setItem("cv-theme", next);
     });
+
+    // ---------- Page navigator: highlight the section being read ----------
+    (function () {
+      const toc = document.getElementById("toc");
+      if (!toc) return;
+      const mast = document.querySelector(".masthead");
+      const links = Array.from(toc.querySelectorAll("a[href^='#']"));
+      const targets = links
+        .map((a) => ({ a: a, el: document.getElementById(a.getAttribute("href").slice(1)) }))
+        .filter((t) => t.el);
+      const tops = targets.filter((t) => !t.a.closest(".toc-sub"));
+      const subs = targets.filter((t) => t.a.closest(".toc-sub"));
+      const bar = document.getElementById("toc-progress-bar");
+      const list = toc.querySelector(".toc-list");
+      const wide = window.matchMedia("(min-width: 1180px)");
+
+      function setMastHeight() {
+        const h = mast ? mast.offsetHeight : 62;
+        root.style.setProperty("--mast-h", h + "px");
+      }
+
+      function current(group, line) {
+        let found = null;
+        for (const t of group) {
+          if (t.el.getBoundingClientRect().top <= line) found = t;
+        }
+        return found;
+      }
+
+      let ticking = false;
+      let lastTop = null;
+      function update() {
+        ticking = false;
+        const stripH = wide.matches ? 0 : toc.offsetHeight;
+        const line = (mast ? mast.offsetHeight : 62) + stripH + 90;
+        const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+        const top = atBottom ? tops[tops.length - 1] : (current(tops, line) || tops[0]);
+        let sub = current(subs, line);
+        if (sub && top && !top.el.contains(sub.el)) sub = null;
+
+        links.forEach((a) => { a.classList.remove("is-active"); a.removeAttribute("aria-current"); });
+        toc.querySelectorAll("li.is-open").forEach((li) => li.classList.remove("is-open"));
+        if (top) {
+          top.a.classList.add("is-active");
+          top.a.setAttribute("aria-current", "true");
+          top.a.parentElement.classList.add("is-open");
+          if (!wide.matches && top !== lastTop) {
+            const a = top.a;
+            const left = a.offsetLeft - (list.clientWidth - a.offsetWidth) / 2;
+            list.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
+          }
+        }
+        lastTop = top;
+        if (sub) sub.a.classList.add("is-active");
+
+        if (bar) {
+          const max = document.documentElement.scrollHeight - window.innerHeight;
+          bar.style.width = (max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0) + "%";
+        }
+      }
+      function onScroll() {
+        if (!ticking) { ticking = true; requestAnimationFrame(update); }
+      }
+
+      setMastHeight();
+      update();
+      window.addEventListener("scroll", onScroll, { passive: true });
+      window.addEventListener("resize", () => { setMastHeight(); onScroll(); });
+    })();
   </script>
 </body>
 </html>
