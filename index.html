@@ -309,6 +309,97 @@
     .highlights li strong { color: var(--ink); display: block; font-weight: 600; }
     .footer-row { display: flex; justify-content: space-between; gap: 20px; }
 
+    /* ---------- Entrance animation (hero, no splash screen) ---------- */
+    @keyframes rise { from { transform: translateY(110%); } to { transform: translateY(0); } }
+    @keyframes fade-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    @keyframes slide-in { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: none; } }
+    @keyframes draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    @keyframes mark-in {
+      0% { opacity: 0; transform: scale(0.55) rotate(-14deg); }
+      60% { opacity: 1; transform: scale(1.12) rotate(2deg); }
+      100% { opacity: 1; transform: none; }
+    }
+    .brand-mark { display: inline-block; animation: mark-in 2s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+    .brand-name, .brand-tag { animation: slide-in 1.6s ease 0.4s both; }
+    .hero-title .h-line { display: block; overflow: hidden; padding-bottom: 0.14em; margin-bottom: -0.14em; }
+    .hero-title .h-line > span { display: block; animation: rise 1.7s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s both; }
+    .hero-title .h-line + .h-line > span { animation-delay: 0.4s; }
+    .hero-eyebrow { position: relative; }
+    .hero-eyebrow::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: -1px;
+      height: 1px;
+      background: var(--accent);
+      transform-origin: left center;
+      animation: draw 2s cubic-bezier(0.2, 0.8, 0.2, 1) 0.05s both;
+    }
+    .hero-eyebrow > * { animation: fade-up 0.6s ease both; }
+    .hero-role { animation: fade-up 0.6s ease 0.4s both; }
+    .hero-main .hero-deck:nth-of-type(1) { animation: fade-up 0.7s ease 0.5s both; }
+    .hero-main .hero-deck:nth-of-type(2) { animation: fade-up 0.7s ease 0.58s both; }
+    .hero-main .hero-deck:nth-of-type(3) { animation: fade-up 0.7s ease 0.64s both; }
+    .hero-main .hero-deck:nth-of-type(4) { animation: fade-up 0.7s ease 0.7s both; }
+    .hero-aside { animation: fade-up 0.8s ease 0.55s both; }
+    @media (prefers-reduced-motion: reduce) {
+      .brand-mark, .brand-name, .brand-tag, .hero-title .h-line > span, .hero-eyebrow::after,
+      .hero-eyebrow > *, .hero-role, .hero-main .hero-deck, .hero-aside { animation: none !important; }
+    }
+    @media print {
+      .brand-mark, .brand-name, .brand-tag, .hero-title .h-line > span, .hero-eyebrow::after,
+      .hero-eyebrow > *, .hero-role, .hero-main .hero-deck, .hero-aside { animation: none !important; }
+      .hero-eyebrow::after { display: none; }
+    }
+
+    /* ---------- Research chapters (horizontal movement) ---------- */
+    .chapters { position: relative; }
+    .chapters-bar { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding-bottom: 12px; }
+    .chapters-label, .chapters-count { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+    .chapters-label b { color: var(--accent); font-weight: 600; }
+    .chapters-progress { height: 2px; background: var(--rule); margin-bottom: 18px; }
+    .chapters-progress span { display: block; height: 100%; width: 0; background: var(--accent); transition: width 0.1s linear; }
+    .chapters-track { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; padding-bottom: 10px; }
+    .chapters-track > .research-card { flex: 0 0 min(86%, 440px); scroll-snap-align: start; position: relative; overflow: hidden; }
+    .research-card > *:not(.chapter-num) { position: relative; }
+    .chapter-num {
+      position: absolute; right: 18px; top: 4px;
+      font-family: var(--serif-display); font-weight: 700; font-size: 64px; line-height: 1;
+      color: var(--rule); pointer-events: none;
+    }
+    .chapters.is-horizontal .chapters-pin {
+      position: sticky;
+      top: var(--pin-top, 62px);
+      height: calc(100vh - var(--pin-top, 62px));
+      display: flex; flex-direction: column; justify-content: center;
+      overflow: hidden;
+    }
+    .chapters.is-horizontal .chapters-window {
+      overflow: hidden;
+      -webkit-mask-image: linear-gradient(to right, transparent 0, #000 56px, #000 calc(100% - 56px), transparent 100%);
+      mask-image: linear-gradient(to right, transparent 0, #000 56px, #000 calc(100% - 56px), transparent 100%);
+    }
+    .chapters.is-horizontal .chapters-track { overflow: visible; scroll-snap-type: none; padding-bottom: 0; gap: 28px; will-change: transform; }
+    .chapters.is-horizontal .chapters-track::before, .chapters.is-horizontal .chapters-track::after { content: ""; flex: 0 0 36px; }
+    .chapters.is-horizontal .research-card {
+      flex: 0 0 min(560px, 68%);
+      min-height: min(56vh, 460px);
+      padding: 40px 40px 36px;
+      display: flex; flex-direction: column; justify-content: flex-end;
+      opacity: 0.45;
+      transition: opacity 0.4s ease;
+    }
+    .chapters.is-horizontal .research-card.is-current { opacity: 1; }
+    .chapters.is-horizontal .research-card h3 { font-size: clamp(24px, 2.4vw, 34px); line-height: 1.12; margin-bottom: 14px; }
+    .chapters.is-horizontal .research-card p { font-size: 16px; max-width: 46ch; }
+    .chapters.is-horizontal .chapter-num { font-size: clamp(110px, 12vw, 180px); top: 12px; right: 28px; }
+    @media print {
+      .chapters { height: auto !important; }
+      .chapters-pin { position: static !important; height: auto !important; }
+      .chapters-bar, .chapters-progress, .chapter-num { display: none !important; }
+      .chapters-track { display: grid !important; grid-template-columns: 1fr 1fr; gap: 10px; transform: none !important; overflow: visible !important; }
+      .research-card { opacity: 1 !important; min-height: 0 !important; }
+    }
+
     /* ---------- Page navigator (side table of contents) ---------- */
     :root { --mast-h: 62px; --toc-w: 200px; }
     section[id], .pub-group[id] { scroll-margin-top: calc(var(--mast-h) + 64px); }
@@ -498,7 +589,7 @@
               <span class="hero-label">Academic Curriculum Vitae</span>
               <span class="hero-marker">Updated 2026</span>
             </div>
-            <h1 class="hero-title">Nawres Alwan<br><em>PhD Candidate.</em></h1>
+            <h1 class="hero-title"><span class="h-line"><span>Nawres Alwan</span></span><span class="h-line"><span><em>PhD Candidate.</em></span></span></h1>
             <div class="hero-role">PhD Candidate in Computer Science and Information Technology | Quantum Cryptography, Quantum Machine Learning and Quantum Information Science</div>
             <p class="hero-deck hero-identity">
               I design quantum representations that preserve the structure of data &mdash; spatial, spectral and relational &mdash; and study how that structure can make quantum learning and quantum communication more trainable, robust and secure.
@@ -730,31 +821,47 @@
         <p class="section-intro">The following areas reflect completed research, published work, ongoing manuscripts, implemented software, and academic projects. Areas are ordered by relevance to quantum computing and quantum information research; items marked ongoing are not yet published.</p>
       </div>
 
-      <div class="research-cards">
-        <article class="research-card">
-          <span class="priority">Priority 1</span>
-          <h3>Quantum Cryptography, QKD and Quantum Information Security</h3>
-          <p>Development and analysis of quantum cryptographic models, dynamically modulated quantum key distribution, finite-key security analysis, quantum randomness, and secure quantum communication protocols.</p>
-        </article>
-        <article class="research-card">
-          <span class="priority">Priority 2</span>
-          <h3>Quantum Machine Learning, Optimization and Algorithms</h3>
-          <p>Quantum natural-gradient optimization, damping strategies, trust-region concepts, variational quantum circuits, and robust numerical training methods; quantum deep-learning approaches built on quantum image representation (ongoing).</p>
-        </article>
-        <article class="research-card">
-          <span class="priority">Priority 3</span>
-          <h3>Quantum Image Representation, Geometric Methods and Simulation</h3>
-          <p>Quantum image representation and encryption models using adjacency matrices, Fourier transforms, multichannel encoding and quantum circuits; nonadiabatic and noncyclic geometric phases; Hamiltonian modelling and quantum simulation.</p>
-        </article>
-        <article class="research-card">
-          <span class="priority">Priority 4</span>
-          <h3>Mathematical Foundations, Chaos Theory and Numerical Methods</h3>
-          <p>Graph theory and spectral methods, high-dimensional hyperchaotic systems for encryption and pseudo-random number generation, nonlinear dynamics, numerical simulation, and reproducible scientific computing in Python and MATLAB.</p>
-        </article>
-        <article class="research-card">
-          <h3>Machine Learning and AI Engineering</h3>
-          <p>Deep-learning and computer-vision workflows for face recognition and optical character recognition, together with AI applications built using open-source models and frameworks.</p>
-        </article>
+      <div class="chapters" id="research-chapters">
+        <div class="chapters-pin">
+          <div class="chapters-bar">
+            <span class="chapters-label">Chapter <b data-ch-num>I</b> &middot; <span data-ch-name>Quantum Cryptography &amp; QKD</span></span>
+            <span class="chapters-count" data-ch-count>01 / 05</span>
+          </div>
+          <div class="chapters-progress" aria-hidden="true"><span></span></div>
+          <div class="chapters-window">
+          <div class="chapters-track">
+          <article class="research-card chapter" data-num="I" data-name="Quantum Cryptography &amp; QKD">
+            <span class="chapter-num" aria-hidden="true">I</span>
+            <span class="priority">Priority 1</span>
+            <h3>Quantum Cryptography, QKD and Quantum Information Security</h3>
+            <p>Development and analysis of quantum cryptographic models, dynamically modulated quantum key distribution, finite-key security analysis, quantum randomness, and secure quantum communication protocols.</p>
+          </article>
+          <article class="research-card chapter" data-num="II" data-name="Quantum ML &amp; Optimisation">
+            <span class="chapter-num" aria-hidden="true">II</span>
+            <span class="priority">Priority 2</span>
+            <h3>Quantum Machine Learning, Optimization and Algorithms</h3>
+            <p>Quantum natural-gradient optimization, damping strategies, trust-region concepts, variational quantum circuits, and robust numerical training methods; quantum deep-learning approaches built on quantum image representation (ongoing).</p>
+          </article>
+          <article class="research-card chapter" data-num="III" data-name="Quantum Image Representation">
+            <span class="chapter-num" aria-hidden="true">III</span>
+            <span class="priority">Priority 3</span>
+            <h3>Quantum Image Representation, Geometric Methods and Simulation</h3>
+            <p>Quantum image representation and encryption models using adjacency matrices, Fourier transforms, multichannel encoding and quantum circuits; nonadiabatic and noncyclic geometric phases; Hamiltonian modelling and quantum simulation.</p>
+          </article>
+          <article class="research-card chapter" data-num="IV" data-name="Mathematics, Chaos &amp; Numerics">
+            <span class="chapter-num" aria-hidden="true">IV</span>
+            <span class="priority">Priority 4</span>
+            <h3>Mathematical Foundations, Chaos Theory and Numerical Methods</h3>
+            <p>Graph theory and spectral methods, high-dimensional hyperchaotic systems for encryption and pseudo-random number generation, nonlinear dynamics, numerical simulation, and reproducible scientific computing in Python and MATLAB.</p>
+          </article>
+          <article class="research-card chapter" data-num="V" data-name="Machine Learning &amp; AI Engineering">
+            <span class="chapter-num" aria-hidden="true">V</span>
+            <h3>Machine Learning and AI Engineering</h3>
+            <p>Deep-learning and computer-vision workflows for face recognition and optical character recognition, together with AI applications built using open-source models and frameworks.</p>
+          </article>
+          </div>
+          </div>
+        </div>
       </div>
 
       <div class="balanced-grid" style="margin-top: 48px;">
@@ -953,10 +1060,8 @@
         return found;
       }
 
-      let ticking = false;
       let lastTop = null;
       function update() {
-        ticking = false;
         const stripH = wide.matches ? 0 : toc.offsetHeight;
         const line = (mast ? mast.offsetHeight : 62) + stripH + 90;
         const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
@@ -984,14 +1089,95 @@
           bar.style.width = (max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0) + "%";
         }
       }
-      function onScroll() {
-        if (!ticking) { ticking = true; requestAnimationFrame(update); }
-      }
+      function onScroll() { update(); }
 
       setMastHeight();
       update();
       window.addEventListener("scroll", onScroll, { passive: true });
       window.addEventListener("resize", () => { setMastHeight(); onScroll(); });
+    })();
+
+    // ---------- Research chapters: vertical scroll moves the chapters sideways ----------
+    (function () {
+      const box = document.getElementById("research-chapters");
+      if (!box) return;
+      const pin = box.querySelector(".chapters-pin");
+      const win = box.querySelector(".chapters-window");
+      const track = box.querySelector(".chapters-track");
+      const cards = Array.from(track.children);
+      const numEl = box.querySelector("[data-ch-num]");
+      const nameEl = box.querySelector("[data-ch-name]");
+      const countEl = box.querySelector("[data-ch-count]");
+      const bar = box.querySelector(".chapters-progress span");
+      const big = window.matchMedia("(min-width: 900px) and (min-height: 560px)");
+      const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+      let on = false, dist = 0, pinTop = 0, current = -1;
+
+      function headerHeight() {
+        const m = document.querySelector(".masthead");
+        const t = document.getElementById("toc");
+        let h = m ? m.offsetHeight : 0;
+        if (t && getComputedStyle(t).position === "sticky") h += t.offsetHeight;
+        return h;
+      }
+      function setActive(i) {
+        if (i === current) return;
+        current = i;
+        cards.forEach((c, k) => c.classList.toggle("is-current", k === i));
+        numEl.textContent = cards[i].dataset.num;
+        nameEl.innerHTML = cards[i].dataset.name;
+        countEl.textContent = String(i + 1).padStart(2, "0") + " / " + String(cards.length).padStart(2, "0");
+      }
+      function update() {
+        if (!on) return;
+        const r = box.getBoundingClientRect();
+        const p = dist > 0 ? Math.min(1, Math.max(0, (pinTop - r.top) / dist)) : 0;
+        track.style.transform = "translate3d(" + (-p * dist).toFixed(1) + "px, 0, 0)";
+        if (bar) bar.style.width = (p * 100).toFixed(1) + "%";
+        setActive(nearest(p));
+      }
+      function nearest(p) {
+        const w = win.getBoundingClientRect();
+        const cw = cards[0].getBoundingClientRect().width;
+        const point = w.left + cw / 2 + p * (w.width - cw);
+        let best = 0, bestD = Infinity;
+        cards.forEach((c, k) => {
+          const b = c.getBoundingClientRect();
+          const d = Math.abs(b.left + b.width / 2 - point);
+          if (d < bestD) { bestD = d; best = k; }
+        });
+        return best;
+      }
+      function stripUpdate() {
+        if (on) return;
+        const max = track.scrollWidth - track.clientWidth;
+        const p = max > 0 ? track.scrollLeft / max : 0;
+        if (bar) bar.style.width = (p * 100).toFixed(1) + "%";
+        setActive(nearest(p));
+      }
+      function layout() {
+        on = big.matches && !still.matches;
+        box.classList.toggle("is-horizontal", on);
+        if (!on) {
+          box.style.height = "";
+          track.style.transform = "";
+          stripUpdate();
+          return;
+        }
+        pinTop = headerHeight();
+        box.style.setProperty("--pin-top", pinTop + "px");
+        track.style.transform = "";
+        dist = Math.max(0, track.scrollWidth - win.clientWidth);
+        box.style.height = (pin.offsetHeight + dist) + "px";
+        update();
+      }
+
+      window.addEventListener("scroll", update, { passive: true });
+      track.addEventListener("scroll", stripUpdate, { passive: true });
+      window.addEventListener("resize", layout);
+      window.addEventListener("load", layout);
+      if (big.addEventListener) { big.addEventListener("change", layout); still.addEventListener("change", layout); }
+      layout();
     })();
   </script>
 </body>
