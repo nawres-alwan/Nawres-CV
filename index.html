@@ -337,6 +337,22 @@
     .highlights { margin-top: 28px; }
     .highlights li { padding: 10px 0; border-bottom: 1px dotted var(--rule); font-size: 14px; color: var(--ink-2); }
     .highlights li strong { color: var(--ink); display: block; font-weight: 600; }
+    .highlights li.hl { display: grid; grid-template-columns: 46px 1fr; gap: 12px; align-items: start; }
+    .hl-num, .hl-check { color: var(--accent); }
+    .hl-num {
+      font-family: var(--serif-display); font-weight: 700; font-size: 30px; line-height: 1;
+      font-feature-settings: "lnum", "tnum"; letter-spacing: -0.02em; display: inline-flex; padding-top: 2px;
+    }
+    .hl-check { width: 24px; height: 24px; margin-top: 4px; }
+    /* rolling digits */
+    .odo-d { display: inline-block; height: 1.05em; overflow: hidden; user-select: none; }
+    .odo-strip { display: flex; flex-direction: column; transform: translateY(0); transition: transform 1.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+    .odo-strip > span { height: 1.05em; line-height: 1.05em; text-align: center; }
+    .odo-d + .odo-d { margin-left: -0.1em; }
+    .highlights.is-rolled .odo-strip { transform: translateY(var(--final)); }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+    @media (prefers-reduced-motion: reduce) { .odo-strip { transition: none; transform: translateY(var(--final)); } }
+    @media print { .odo-strip { transition: none !important; transform: translateY(var(--final)) !important; } }
     .footer-row { display: flex; justify-content: space-between; gap: 20px; }
 
     /* ---------- Entrance animation (hero, no splash screen) ---------- */
@@ -932,11 +948,11 @@
             <div class="highlights">
               <div class="aside-head">Research Highlights</div>
               <ul>
-                <li><strong>Doctoral thesis submitted</strong>Universiti Malaya; viva voce expected December 2026.</li>
-                <li><strong>15 published peer-reviewed papers</strong>8 journal articles; 7 conference papers and book chapters. First author on 11.</li>
-                <li><strong>1 paper accepted for publication</strong>Quantum Information Processing, November 2026; in press. First author.</li>
-                <li><strong>Patent applications (x2)</strong>One past the filing stage; one in preparation. Not yet granted.</li>
-                <li><strong>Copyright Submissions (x2)</strong>Universiti Malaya; both submitted.</li>
+                <li class="hl"><svg class="hl-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5 10 17.5 19 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="hl-text"><strong>Doctoral thesis submitted</strong>Universiti Malaya; viva voce expected December 2026.</div></li>
+                <li class="hl"><span class="hl-num" data-count="15">15</span><div class="hl-text"><strong>Published peer-reviewed papers</strong>8 journal articles; 7 conference papers and book chapters. First author on 11.</div></li>
+                <li class="hl"><span class="hl-num" data-count="1">1</span><div class="hl-text"><strong>Paper accepted for publication</strong>Quantum Information Processing, November 2026; in press. First author.</div></li>
+                <li class="hl"><span class="hl-num" data-count="2">2</span><div class="hl-text"><strong>Patent applications</strong>One past the filing stage; one in preparation. Not yet granted.</div></li>
+                <li class="hl"><span class="hl-num" data-count="2">2</span><div class="hl-text"><strong>Copyright submissions</strong>Universiti Malaya; both submitted.</div></li>
               </ul>
             </div>
           </aside>
@@ -1368,6 +1384,38 @@
       update();
       window.addEventListener("scroll", onScroll, { passive: true });
       window.addEventListener("resize", () => { setMastHeight(); onScroll(); });
+    })();
+
+    // ---------- Research Highlights: numbers roll up like an odometer when they come into view ----------
+    (function () {
+      const box = document.querySelector(".highlights");
+      if (!box) return;
+      const nums = box.querySelectorAll(".hl-num[data-count]");
+      nums.forEach((el, i) => {
+        const value = el.dataset.count;
+        el.textContent = "";
+        const sr = document.createElement("span");
+        sr.className = "sr-only"; sr.textContent = value;
+        el.appendChild(sr);
+        value.split("").forEach((ch, j) => {
+          const d = document.createElement("span");
+          d.className = "odo-d"; d.setAttribute("aria-hidden", "true");
+          const strip = document.createElement("span");
+          strip.className = "odo-strip";
+          for (let k = 0; k < 20; k++) { const n = document.createElement("span"); n.textContent = k % 10; strip.appendChild(n); }
+          strip.style.setProperty("--final", "calc(-1.05em * " + (10 + Number(ch)) + ")");
+          strip.style.transitionDelay = (i * 0.12 + j * 0.08).toFixed(2) + "s";
+          d.appendChild(strip);
+          el.appendChild(d);
+        });
+      });
+      // if visible right at load, wait for the side panel's fade-in to finish first
+      const roll = () => setTimeout(() => box.classList.add("is-rolled"), performance.now() < 2000 ? 1100 : 250);
+      if (!("IntersectionObserver" in window)) { box.classList.add("is-rolled"); return; }
+      const io = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) { io.disconnect(); roll(); }
+      }, { threshold: 0.35 });
+      io.observe(box);
     })();
 
     // ---------- Profiles: copy ORCID / Scopus identifiers ----------
